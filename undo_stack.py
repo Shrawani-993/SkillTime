@@ -65,12 +65,13 @@ class UndoStack:
             print("Cannot undo: transaction is missing from a user history.")
             return False
 
-        if not user_manager.update_balance(provider_id, -credits):
+        if not user_manager.update_balance(provider_id, -credits, track_earned=False):
             return False
-        if not user_manager.update_balance(requester_id, credits):
-            user_manager.update_balance(provider_id, credits)
+        if not user_manager.update_balance(requester_id, credits, track_earned=False):
+            user_manager.update_balance(provider_id, credits, track_earned=False)
             return False
 
+        user_manager.deduct_earned(provider_id, credits)
         requester_history.remove_first_matching(record)
         provider_history.remove_first_matching(record)
         self.pop()

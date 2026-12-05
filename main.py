@@ -190,16 +190,9 @@ class SkillTimeApp:
             print("No queued request matches this provider's skills.")
             return
 
-        # Drain in priority order, then restore unmatched requests in that order.
-        for _ in pending:
-            self.request_queue.process_next()
-        for request in pending:
-            if request["request_id"] != match["request_id"]:
-                self.request_queue.add_request(
-                    request["requester_id"],
-                    request["skill"],
-                    request["urgent"],
-                )
+        # Remove only the assigned request in O(1) so remaining requests keep
+        # their original IDs, priority order, and timestamps.
+        self.request_queue.cancel_request(match["request_id"])
 
         self.active_services[provider_id] = {
             "requester_id": match["requester_id"],

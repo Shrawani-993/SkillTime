@@ -25,11 +25,14 @@ class UserManager:
         }
         return True
 
-    def update_balance(self, user_id: str, amount: int) -> bool:
+    def update_balance(
+        self, user_id: str, amount: int, track_earned: bool = True
+    ) -> bool:
         """Apply an amount unless it would put the balance below -2.
 
-        Positive amounts are also added to credits_earned. Returns False without
-        changing the user if the resulting balance would be below -2.
+        Positive amounts are also added to credits_earned when track_earned is
+        True. Returns False without changing the user if the resulting balance
+        would be below -2.
         """
         # Time complexity: O(1) average.
         user = self.users[user_id]
@@ -38,9 +41,19 @@ class UserManager:
             return False
 
         user["balance"] = new_balance
-        if amount > 0:
+        if track_earned and amount > 0:
             user["credits_earned"] += amount
         return True
+
+    def deduct_earned(self, user_id: str, amount: int) -> None:
+        """Reduce credits_earned without going below zero when undoing a credit.
+
+        Time complexity: O(1) average.
+        """
+        if amount <= 0:
+            return
+        user = self.users[user_id]
+        user["credits_earned"] = max(0, user["credits_earned"] - amount)
 
     def update_rating(self, user_id: str, rating: float) -> None:
         """Add a rating from 1 to 5 and recalculate the running average.
